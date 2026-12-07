@@ -39,6 +39,11 @@ namespace anasa
      *  - The Scheduler is the only producer of ready AudioBlocks.
      *  - start() and stop() are not called concurrently.
      *  - The audio callback never accesses Scheduler directly.
+     *
+     * Wake-up contract:
+     *  - The Scheduler thread sleeps on SharedState::schedulerWake when it has no work.
+     *  - post(), stop(), the audio callback and Executor workers notify it.
+     *  - Any other code that changes Scheduler inputs while it runs must notify it too.
      */
     class Scheduler
     {
@@ -66,11 +71,11 @@ namespace anasa
         void                                         collectFinishedJobs();
         void                                         feedAudioQueue();
         void                                         updateBackgroundAdmission();
-        void                                         scheduleRenderJobs();
+        bool                                         scheduleRenderJobs(); // True when the timeline scan stopped on its budget with chunks left to check.
         void                                         refreshPendingClassifications(int playheadFrame);
         void                                         makeRoomForUrgentChunk();
         RenderClassification                         classifyChunk(int chunk, int playheadFrame) const;
-        void                                         scheduleChunk(int chunk, int playheadFrame);
+        bool                                         scheduleChunk(int chunk, int playheadFrame); // True when a new job was created.
         void                                         dispatchPendingTiles();
         
                             /* Helpers */
@@ -120,7 +125,7 @@ namespace anasa
         int                                          _lastClassifiedPlayheadChunk;
         int                                          _lastClassifiedUrgentChunkEnd;
         int                                          _timelineScanCursorInChunks;
-             
+        int                                          _timelineScanIdleChunks; // Consecutive scanned chunks that needed no new job.
         long long                                    _nextTileSequence;        
     };
 

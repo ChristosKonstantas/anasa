@@ -66,7 +66,7 @@ namespace anasa
         SpscQueue<AudioBlock> audioQueue(64, audioSettings.channelCount, audioSettings.audioBlockFrames);
         SyntheticRenderKernel kernel(audioSettings.sampleRate, renderSettings.workIterations);
         Renderer renderer(kernel, versions);
-        Executor executor(ExecutorSettings{}, renderer);
+        Executor executor(ExecutorSettings{}, renderer, &state.schedulerWake);
         Scheduler scheduler(schedulerSettings, audioSettings, renderSettings, 2 * CHUNK_FRAMES, state, versions, executor, audioQueue);
         
         executor.start();
@@ -77,7 +77,7 @@ namespace anasa
         REQUIRE(scheduler.post({CommandType::Edit, CHUNK_FRAMES + 128, CHUNK_FRAMES + 128}));
 
         functions::BlockHeader block;
-        REQUIRE(functions::waitAndPopFirstBlockOfGeneration(audioQueue, 3, block));
+        REQUIRE(functions::waitAndPopFirstBlockOfGeneration(audioQueue, state.schedulerWake, 3, block));
         REQUIRE(block.firstFrame == CHUNK_FRAMES);
         REQUIRE(block.frameCount == audioSettings.audioBlockFrames);
         REQUIRE(versions.get(0) == (affectsBothChunks ? 2 : 1));

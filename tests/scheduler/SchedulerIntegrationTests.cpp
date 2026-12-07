@@ -56,7 +56,7 @@ namespace anasa
         {
             functions::BlockHeader block;
 
-            REQUIRE(functions::waitAndPopBlock(schedulerTestRig.readyAudioQueue, block));
+            REQUIRE(functions::waitAndPopBlock(schedulerTestRig.readyAudioQueue, schedulerTestRig.sharedState.schedulerWake, block));
 
             REQUIRE(block.generation == 1);
 
@@ -140,7 +140,7 @@ namespace anasa
         constexpr int oldCursor = 8 * CHUNK_FRAMES;
 
         schedulerTestRig.sharedState.nextUnconsumedFrame.store(oldCursor, std::memory_order_relaxed);
-
+        schedulerTestRig.sharedState.schedulerWake.notify();
         schedulerTestRig.sharedState.audioCursorGeneration.store(1, std::memory_order_relaxed);
 
         schedulerTestRig.start();
@@ -165,10 +165,10 @@ namespace anasa
         // Simulate an in-flight callback from the previous generation publishing progress after the seek.
         // Its cursor-generation tag intentionally remains old.
         schedulerTestRig.sharedState.nextUnconsumedFrame.store(oldCursor + schedulerTestRig.audioSettings.audioBlockFrames,  std::memory_order_release);
-
+        schedulerTestRig.sharedState.schedulerWake.notify();
         functions::BlockHeader firstNewBlock;
 
-        REQUIRE(functions::waitAndPopFirstBlockOfGeneration(schedulerTestRig.readyAudioQueue, oldGeneration + 1, firstNewBlock));
+        REQUIRE(functions::waitAndPopFirstBlockOfGeneration(schedulerTestRig.readyAudioQueue, schedulerTestRig.sharedState.schedulerWake, oldGeneration + 1, firstNewBlock));
 
         REQUIRE(firstNewBlock.firstFrame == expectedTarget);
 
@@ -184,6 +184,7 @@ namespace anasa
 
         // Model the consumer reaching the end in the current generation.
         schedulerTestRig.sharedState.nextUnconsumedFrame.store(SchedulerTestRig::TOTAL_FRAMES, std::memory_order_release);
+        schedulerTestRig.sharedState.schedulerWake.notify();
         REQUIRE(functions::waitUntil([&]{return !schedulerTestRig.sharedState.playing.load(std::memory_order_acquire);}));
     }
 

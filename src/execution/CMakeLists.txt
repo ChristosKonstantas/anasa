@@ -20,4 +20,4 @@ anasa_add_module(
         
 )
 
-target_link_libraries(executor PUBLIC executor-contracts)
+target_link_libraries(executor PUBLIC executor-contracts sync)

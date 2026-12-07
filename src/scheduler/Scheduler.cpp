@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <cassert>
-#include <chrono>
 #include <cstddef>
 #include <cstdlib>
 #include <stdexcept>
@@ -45,6 +44,7 @@ namespace anasa
           _lastClassifiedPlayheadChunk(-1),
           _lastClassifiedUrgentChunkEnd(-1),
           _timelineScanCursorInChunks(0),
+          _timelineScanIdleChunks(0),
           _nextTileSequence(0)
     {
 
@@ -114,6 +114,7 @@ namespace anasa
         _pendingClassificationsDirty = true;
         _lastClassifiedPlayheadChunk = -1;
         _lastClassifiedUrgentChunkEnd = -1;
+        _timelineScanIdleChunks = 0;
         _audioPublisher.reset(_playbackProtocol.currentFrame());
         
         _started = true;
@@ -136,6 +137,7 @@ namespace anasa
             return;
 
         _stopRequested.store(true, std::memory_order_release);
+        _sharedState.schedulerWake.notify();
 
         if (_schedulerThread.joinable())
             _schedulerThread.join();
@@ -158,6 +160,7 @@ namespace anasa
         _playbackController.resetPlayRequest();
         _backgroundGate.reset();
         _timelineScanCursorInChunks = 0;
+        _timelineScanIdleChunks = 0;
         _nextTileSequence = 0;
         _started = false;
         _pendingClassificationsDirty = true;
@@ -175,15 +178,20 @@ namespace anasa
         if (_sharedState.stop.load(std::memory_order_acquire))
             return false;
 
-        return _commandQueue.pushWith([command](Command& destination){destination = command;});
+        if (!_commandQueue.pushWith([command](Command& destination){destination = command;}))
+            return false;
+
+        _sharedState.schedulerWake.notify();
+        return true;
     }
 
     void Scheduler::schedulerLoop()
     {
-        using namespace std::chrono_literals;
-
         while (!shutdownRequested())
         {
+            // Read the epoch before checking any input: a notify() during this pass must not be lost.
+            const unsigned observedWakeEpoch = _sharedState.schedulerWake.epoch();
+
             readCommands();
 
             if (shutdownRequested())
@@ -192,11 +200,14 @@ namespace anasa
             collectFinishedJobs();
             feedAudioQueue();
             updateBackgroundAdmission();
-            scheduleRenderJobs();
+            const bool timelineScanIncomplete = scheduleRenderJobs();
             dispatchPendingTiles();
 
-            // TODO: make this event-driven
-            std::this_thread::sleep_for(1ms);
+            // The scan budget bounds each pass, so unchecked chunks need another pass without an external event.
+            if (timelineScanIncomplete)
+                continue;
+
+            _sharedState.schedulerWake.waitForChange(observedWakeEpoch);
         }
         
         _playbackController.pause();
@@ -285,8 +296,11 @@ namespace anasa
 
         while (_executor.popCompleted(job))
         {
-            if (_activeJobs.finish(job))
-                _cache.store(job->chunk, job->version, job->samples);
+            const bool stored = _activeJobs.finish(job) && _cache.store(job->chunk, job->version, job->samples);
+
+            // A cancelled, failed or outdated job leaves its chunk unrendered: the timeline scan must revisit it.
+            if (!stored)
+                _timelineScanIdleChunks = 0;
         }
     }
 
@@ -321,7 +335,7 @@ namespace anasa
         _backgroundGate.observe(readyLeadBlocks());
     }
 
-    void Scheduler::scheduleRenderJobs()
+    bool Scheduler::scheduleRenderJobs()
     {
         const int playheadFrame = _playbackProtocol.currentFrame();
 
@@ -374,13 +388,20 @@ namespace anasa
         // 2. The number of chunks checked does not exceed the configured limit.
         while (static_cast<int>(_pendingTiles.size()) + _layout.tilesPerChunk() <= nonUrgentLimitInTiles && checkedChunks < backgroundCheckLimitInChunks)
         {
-            // scheduleChunk() already classifies the chunk.
-            scheduleChunk(_timelineScanCursorInChunks, playheadFrame);
+            // scheduleChunk() already classifies the chunk. Capacity is available here, so false means the chunk needs no new job.
+            if (scheduleChunk(_timelineScanCursorInChunks, playheadFrame))
+                _timelineScanIdleChunks = 0;
+            else
+                _timelineScanIdleChunks = std::min(_timelineScanIdleChunks + 1, _chunkCount);
 
             _timelineScanCursorInChunks = (_timelineScanCursorInChunks + 1) % _chunkCount;
 
             ++checkedChunks;
         }
+
+        // Stopping on capacity needs no extra pass: dispatch frees capacity and Executor progress wakes the Scheduler.
+        // Stopping on budget does, until one full lap finds nothing to schedule.
+        return checkedChunks == backgroundCheckLimitInChunks && _timelineScanIdleChunks < _chunkCount;
     }
 
     void Scheduler::refreshPendingClassifications(int playheadFrame)
@@ -433,6 +454,7 @@ namespace anasa
 
             // Cancel the whole job: keeping only some of its pending tiles cannot produce a valid chunk.
             tile->job->cancel();
+            _timelineScanIdleChunks = 0;
             for (const PendingRenderTile& candidate : _reclassificationBuffer)
             {
                 if (candidate.job == tile->job)
@@ -495,18 +517,18 @@ namespace anasa
         return classification;
     }
     
-    void Scheduler::scheduleChunk(int chunk, int playheadFrame)
+    bool Scheduler::scheduleChunk(int chunk, int playheadFrame)
     {
         if (chunk < 0 || chunk >= _chunkCount)
-            return;
+            return false;
 
         if (cacheIsCurrent(chunk))
-            return;
+            return false;
 
         const int version = _versionTable.get(chunk);
 
         if (_activeJobs.hasCurrent(chunk, version))
-            return;
+            return false;
 
         const RenderClassification classification = classifyChunk(chunk, playheadFrame);
         const int queueLimit = pendingTileLimit(classification.priority);
@@ -516,7 +538,7 @@ namespace anasa
             makeRoomForUrgentChunk();
 
         if (static_cast<int>(_pendingTiles.size()) + _layout.tilesPerChunk() > queueLimit)
-            return;
+            return false;
 
         const std::shared_ptr<RenderJob> jobToSchedule = _activeJobs.create(chunk, version);
 
@@ -531,6 +553,8 @@ namespace anasa
 
             _pendingTiles.push(std::move(tile));
         }
+
+        return true;
     }
 
     void Scheduler::dispatchPendingTiles()
@@ -583,6 +607,9 @@ namespace anasa
             _versionTable.bump(chunk);
             _activeJobs.cancel(chunk);
         }
+
+        // Invalidated chunks need new jobs: the timeline scan must revisit them.
+        _timelineScanIdleChunks = 0;
     }
 
     bool Scheduler::cacheIsCurrent(int chunk) const

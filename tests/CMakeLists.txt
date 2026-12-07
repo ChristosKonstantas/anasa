@@ -6,6 +6,7 @@ if(BUILD_TESTS)
         benchmarks/Benchmark.hpp
         utils/queues/SpscQueueTests.cpp
         utils/queues/TestQueuePayload.cpp
+        utils/sync/WakeSignalTests.cpp
         render/TestVersionReader.cpp
         render/TestRenderKernel.cpp
         render/RenderTests.cpp
@@ -53,6 +54,7 @@ if(BUILD_TESTS)
                           Catch2::Catch2WithMain
                           funcs
                           queues
+                          sync
                           audio-buffer
                           audio-processing 
                           audio-simulator

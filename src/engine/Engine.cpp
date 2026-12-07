@@ -16,7 +16,7 @@ namespace anasa
          _sharedState(),
          _readyAudioQueue(READY_AUDIO_QUEUE_SLOTS, _settings.audio.channelCount, _settings.audio.audioBlockFrames),
          _renderer(createRenderer(rendererFactory, _settings.audio, _settings.render, _versionTable)),
-         _executor(_settings.executor, *_renderer),
+         _executor(_settings.executor, *_renderer, &_sharedState.schedulerWake),
          _scheduler(_settings.scheduler, _settings.audio, _settings.render, _totalFrames, _sharedState, _versionTable, _executor, _readyAudioQueue),
          _audioBlockProcessor(_settings.audio.audioBlockFrames, _totalFrames, _sharedState, _readyAudioQueue),
          _audioSimulator(_settings.audio, _sharedState.stop, _audioBlockProcessor, _settings.captureFrames),

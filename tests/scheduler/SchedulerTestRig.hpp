@@ -26,7 +26,7 @@ namespace anasa
                 readyAudioQueue(READY_AUDIO_QUEUE_SLOTS, audioSettings.channelCount, audioSettings.audioBlockFrames),
                 renderKernel(audioSettings.sampleRate, renderSettings.workIterations),
                 renderer(renderKernel, versionTable),
-                executor(executorSettings, renderer),
+                executor(executorSettings, renderer, &sharedState.schedulerWake),
                 scheduler(schedulerSettings, audioSettings, renderSettings, TOTAL_FRAMES, sharedState, 
                           versionTable, executor, readyAudioQueue)
         {

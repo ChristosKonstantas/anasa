@@ -8,9 +8,10 @@
 namespace anasa
 {
 
-    Executor::Executor(const ExecutorSettings& settings, const ITileRenderer& renderer)
+    Executor::Executor(const ExecutorSettings& settings, const ITileRenderer& renderer, WakeSignal* progressSignal)
         : _settings(settings),
           _taskProcessor(renderer),
+          _progressSignal(progressSignal),
           _stopRequested(false),
           _started(false)
     {
@@ -184,6 +185,9 @@ namespace anasa
                 _runningJobs[worker] = task.job;
             }
 
+            // A queue slot is free: the producer may dispatch another task.
+            notifyProgress();
+
             const bool jobCompleted = _taskProcessor.process(task, _stopRequested);
 
             {
@@ -193,10 +197,20 @@ namespace anasa
 
             if (jobCompleted)
             {
-                std::lock_guard<std::mutex> lock(_completedMutex);
-                _completedJobsQueue.push(std::move(task.job));
+                {
+                    std::lock_guard<std::mutex> lock(_completedMutex);
+                    _completedJobsQueue.push(std::move(task.job));
+                }
+
+                notifyProgress();
             }
         }
+    }
+
+    void Executor::notifyProgress() noexcept
+    {
+        if (_progressSignal != nullptr)
+            _progressSignal->notify();
     }
 
 } // namespace anasa

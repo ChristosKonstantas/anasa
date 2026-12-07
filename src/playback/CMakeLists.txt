@@ -10,3 +10,5 @@ anasa_add_module(
         BackgroundRenderGate.hpp
         BackgroundRenderGate.cpp
 )
+
+target_link_libraries(playback PUBLIC sync)

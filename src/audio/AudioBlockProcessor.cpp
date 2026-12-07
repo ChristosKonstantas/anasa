@@ -61,6 +61,7 @@ namespace anasa
         }
 
         const AudioBlock* head = nullptr;
+        bool releasedStaleBlocks = false;
 
         // Bound stale-block cleanup even if the producer keeps publishing.
         for (std::size_t i = 0; i < _readyAudioQueue.capacity(); ++i)
@@ -78,7 +79,12 @@ namespace anasa
 
             _readyAudioQueue.pop();
             head = nullptr;
+            releasedStaleBlocks = true;
         }
+
+        // Freed ready-queue slots let the Scheduler publish the current stream.
+        if (releasedStaleBlocks)
+            _sharedState.schedulerWake.notify();
 
         if (!_sharedState.playing.load(std::memory_order_acquire))
             return {};
@@ -115,6 +121,9 @@ namespace anasa
 
         _audioState.expectedBlockStartFrame += _blockFrames;
         _sharedState.nextUnconsumedFrame.store(_audioState.expectedBlockStartFrame, std::memory_order_release);
+
+        // The playhead moved and, on success, a ready-queue slot was freed.
+        _sharedState.schedulerWake.notify();
 
         return {true, !isExactBlock};
     }

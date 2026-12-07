@@ -7,6 +7,7 @@
 #include <thread>
 
 #include "utils/queues/SpscQueue.hpp"
+#include "utils/sync/WakeSignal.hpp"
 #include "render/RenderConstants.hpp"
 #include "render/RenderSettings.hpp"
 #include "render/RenderTypes.hpp"
@@ -102,9 +103,7 @@ namespace anasa::functions
         return predicate();
     }
 
-    inline bool waitAndPopBlock(SpscQueue<AudioBlock>& queue,
-                            BlockHeader& result,
-                            std::chrono::milliseconds timeout = 3000ms)
+    inline bool waitAndPopBlock(SpscQueue<AudioBlock>& queue, WakeSignal& schedulerWake, BlockHeader& result, std::chrono::milliseconds timeout = 3000ms)
     {
         return waitUntil([&]
         {
@@ -118,11 +117,12 @@ namespace anasa::functions
             result.frameCount = block->frameCount;
 
             queue.pop();
+            schedulerWake.notify();
             return true;
         }, timeout);
     }
     
-    inline bool waitAndPopFirstBlockOfGeneration(SpscQueue<AudioBlock>& queue, int generation, BlockHeader& result, std::chrono::milliseconds timeout = 5000ms)
+    inline bool waitAndPopFirstBlockOfGeneration(SpscQueue<AudioBlock>& queue, WakeSignal& schedulerWake, int generation, BlockHeader& result, std::chrono::milliseconds timeout = 5000ms)
     {
         const auto deadline = std::chrono::steady_clock::now() + timeout;
 
@@ -138,7 +138,7 @@ namespace anasa::functions
 
             const BlockHeader candidate{block->generation, block->firstFrame, block->frameCount};
             queue.pop();
-
+            schedulerWake.notify();
             if (candidate.generation == generation)
             {
                 result = candidate;

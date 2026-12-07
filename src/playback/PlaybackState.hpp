@@ -3,6 +3,8 @@
 
 #include <atomic>
 
+#include "utils/sync/WakeSignal.hpp"
+
 namespace anasa
 {
     /* ---------------------------------------------------------------------*/
@@ -12,7 +14,8 @@ namespace anasa
     /* AudioBlockProcessor reads it and publishes playback progress.        */ 
     /*                                                                      */ 
     /* This contains only atomics because Scheduler and AudioBlockProcessor */
-    /* access these values concurrently without a mutex.                    */
+    /* access these values concurrently without a mutex. schedulerWake is   */
+    /* an atomic epoch as well, so notifying it never locks.                */
     /*----------------------------------------------------------------------*/
     struct SharedState
     {
@@ -47,6 +50,15 @@ namespace anasa
         // The Scheduler may use the cursor only when this equals generation otherwise the
         // audio callback has not acknowledged the latest Seek or Edit and targetFrame is authoritative.
         std::atomic<int> audioCursorGeneration{1};
+
+
+        /* Wakes the Scheduler thread instead of polling. */
+        // Producers notify after publishing something the Scheduler must react to:
+        //  - control thread: a posted command or a shutdown request.
+        //  - AudioBlockProcessor: a consumed or discarded block (playhead moved, ready-queue slot freed).
+        //  - Executor workers: a dequeued task (dispatch capacity freed) or a completed job.
+        // The Scheduler is the only waiter.
+        WakeSignal schedulerWake;
     };
 
 } // namespace anasa

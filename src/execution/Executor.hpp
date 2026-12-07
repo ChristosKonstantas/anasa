@@ -14,6 +14,7 @@
 #include "execution/ExecutorTypes.hpp"
 #include "execution/RenderTaskProcessor.hpp"
 #include "render/ITileRenderer.hpp"
+#include "utils/sync/WakeSignal.hpp"
 
 namespace anasa
 {
@@ -26,6 +27,8 @@ namespace anasa
     /*  - Engine/control thread calls start() and stop().                        */
     /*  - Scheduler calls submit() and popCompleted().                           */
     /*  - Worker threads call workerLoop() and publishCompleted().               */
+    /*  - Worker threads notify progressSignal after taking a task (dispatch     */
+    /*    capacity freed) and after publishing a completed job.                  */
     /*  - The audio callback *never* accesses this class.                        */
     /*                                                                           */   
     /* start() and stop() can be repeated multiple times (idempotent) but are    */
@@ -36,7 +39,8 @@ namespace anasa
     {
     public:
         // The renderer must outlive the executor, including every worker thread.
-        Executor(const ExecutorSettings& settings, const ITileRenderer& renderer);
+        // progressSignal is optional. When given, it must outlive the executor.
+        Executor(const ExecutorSettings& settings, const ITileRenderer& renderer, WakeSignal* progressSignal = nullptr);
         ~Executor() override;
 
         void                                   start(); // Starts the fixed worker pool. Repeated calls have no effect.
@@ -49,6 +53,7 @@ namespace anasa
         
     private:
         void                                      workerLoop(int worker); // Waits for work, removes one FIFO task, renders outside the queue mutex and exits when shutdown is requested.
+        void                                      notifyProgress() noexcept; // Wakes the task producer, if one is listening.
         std::vector<std::shared_ptr<RenderJob>>  _runningJobs;
         ExecutorSettings                         _settings;
         RenderTaskProcessor                      _taskProcessor;
@@ -60,6 +65,8 @@ namespace anasa
 
         std::queue<std::shared_ptr<RenderJob>>   _completedJobsQueue; // Many workers (producers) / 1 Scheduler (consumer) -> MPSC
         std::mutex                               _completedMutex;
+
+        WakeSignal*                              _progressSignal;
 
         std::atomic<bool>                        _stopRequested;
         bool                                     _started;
