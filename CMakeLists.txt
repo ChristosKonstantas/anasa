@@ -87,12 +87,25 @@ endif()
 option(OPENVPI "Build the TIGER v106 ONNX renderer" OFF)
 option(NN_BENCHMARK "Build the standalone inference benchmark" OFF)
 
+# The race-check stress executable is built by default whenever a sanitizer is selected.
+if(ANASA_SANITIZER STREQUAL "none")
+    set(anasaRaceCheckDefault OFF)
+else()
+    set(anasaRaceCheckDefault ON)
+endif()
+
+option(RACE_CHECK "Build the race-check concurrency stress executable" ${anasaRaceCheckDefault})
+
 if(NN_BENCHMARK AND NOT OPENVPI)
     message(FATAL_ERROR "NN_BENCHMARK requires OPENVPI=ON")
 endif()
 
 add_subdirectory(src)
 add_subdirectory(runtime-demo)
+
+if(RACE_CHECK)
+    add_subdirectory(race-check)
+endif()
 
 if(NN_BENCHMARK)
     add_subdirectory(apps)
