@@ -11,6 +11,17 @@
 namespace anasa
 {
 /*
+ * Producer and consumer counters live on separate cache lines to avoid false sharing.
+ * libstdc++ only provides std::hardware_destructive_interference_size to GCC, so Clang
+ * with libstdc++ (the usual Linux setup for ThreadSanitizer) falls back to 64 bytes.
+ */
+#if defined(__cpp_lib_hardware_interference_size)
+inline constexpr std::size_t SPSC_QUEUE_CACHE_LINE_BYTES = std::hardware_destructive_interference_size;
+#else
+inline constexpr std::size_t SPSC_QUEUE_CACHE_LINE_BYTES = 64;
+#endif
+
+/*
 
  * One producer and one consumer only.
  * _write and _read are unsigned logical counters that may wrap.
@@ -195,10 +206,10 @@ class SpscQueue : private Alloc // Empty Base Optimization
     std::size_t               _capacity;
     T*                        _data{}; // heap storage for T objects
 
-    alignas(std::hardware_destructive_interference_size)
+    alignas(SPSC_QUEUE_CACHE_LINE_BYTES)
     std::atomic<std::size_t>  _write{0};
     std::size_t               _writeSlot{0}; // producer only
-    alignas(std::hardware_destructive_interference_size)
+    alignas(SPSC_QUEUE_CACHE_LINE_BYTES)
     std::atomic<std::size_t>  _read{0};
     std::size_t               _readSlot{0}; // consumer only
 };
