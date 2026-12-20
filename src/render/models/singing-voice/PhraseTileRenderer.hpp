@@ -1,9 +1,9 @@
 #ifndef PHRASE_TILE_RENDERER_HPP
 #define PHRASE_TILE_RENDERER_HPP
 
-#include "render/IPhraseRenderer.hpp"
+#include "render/models/singing-voice/IPhraseRenderer.hpp"
 #include "render/core/ITileRenderer.hpp"
-#include "render/PreparedSingingTimeline.hpp"
+#include "render/models/singing-voice/PreparedSingingTimeline.hpp"
 #include "render/core/RenderCancellation.hpp"
 #include <chrono>
 #include <memory>

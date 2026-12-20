@@ -10,7 +10,7 @@
 
 #include "engine/Engine.hpp"
 #include "engine/EngineTypes.hpp"
-#include "render/PhraseTileRenderer.hpp"
+#include "render/models/singing-voice/PhraseTileRenderer.hpp"
 #include "scheduler/SchedulerTypes.hpp"
 
 class RuntimeDemo

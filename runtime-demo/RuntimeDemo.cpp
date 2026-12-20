@@ -21,7 +21,7 @@
 #include "engine/EngineSettings.hpp"
 
 #ifdef ANASA_OPENVPI
-#include "render/openvpi/OpenVpiRenderer.hpp"
+#include "render/models/singing-voice/openvpi/OpenVpiRenderer.hpp"
 #endif
 
 RuntimeDemo::RuntimeDemo()

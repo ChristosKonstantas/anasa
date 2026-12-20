@@ -1,8 +1,8 @@
-#include "render/openvpi/OpenVpiRenderer.hpp"
+#include "render/models/singing-voice/openvpi/OpenVpiRenderer.hpp"
 #include "render/core/PcmRenderKernel.hpp"
 #include "render/core/Renderer.hpp"
 #include "render/core/VersionTable.hpp"
-#include "render/IPhraseRenderer.hpp"
+#include "render/models/singing-voice/IPhraseRenderer.hpp"
 #include "WaveWriter.hpp"
 #include <algorithm>
 #include <array>

@@ -1,7 +1,7 @@
 #ifndef I_PHRASE_RENDERER_HPP
 #define I_PHRASE_RENDERER_HPP
 
-#include "render/PhraseRenderTypes.hpp"
+#include "render/models/singing-voice/PhraseRenderTypes.hpp"
 #include <stop_token>
 
 namespace anasa

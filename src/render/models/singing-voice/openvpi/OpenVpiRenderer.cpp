@@ -1,4 +1,4 @@
-#include "render/openvpi/OpenVpiRenderer.hpp"
+#include "render/models/singing-voice/openvpi/OpenVpiRenderer.hpp"
 #include <algorithm>
 #include <bit>
 #include <chrono>
@@ -7,30 +7,28 @@
 #include <stdexcept>
 #include <utility>
 
-namespace
+namespace anasa
 {
-    using Clock = std::chrono::steady_clock;
-
-    double milliseconds(Clock::time_point start, Clock::time_point end)
+    double OpenVpiRenderer::milliseconds(Clock::time_point start, Clock::time_point end)
     {
         return std::chrono::duration<double, std::milli>(end - start).count();
     }
 
-    std::int64_t checkedSteps(int steps)
+    std::int64_t OpenVpiRenderer::checkedSteps(int steps)
     {
         if (steps < 1 || steps > 100)
             throw std::invalid_argument("steps must be in [1, 100]");
         return steps;
     }
 
-    Ort::Env makeEnvironment()
+    Ort::Env OpenVpiRenderer::makeEnvironment()
     {
         Ort::Env environment(ORT_LOGGING_LEVEL_WARNING, "anasa-openvpi");
         environment.DisableTelemetryEvents();
         return environment;
     }
 
-    Ort::SessionOptions makeOptions(int threads)
+    Ort::SessionOptions OpenVpiRenderer::makeOptions(int threads)
     {
         if (threads < 1 || threads > 64)
             throw std::invalid_argument("threads must be in [1, 64]");
@@ -43,7 +41,7 @@ namespace
         return options;
     }
 
-    std::array<float, 256> readSpeaker(const std::filesystem::path& path)
+    std::array<float, 256> OpenVpiRenderer::readSpeaker(const std::filesystem::path& path)
     {
         static_assert(std::endian::native == std::endian::little && sizeof(float) == 4);
         std::array<float, 256> speaker{};
@@ -58,7 +56,7 @@ namespace
         return speaker;
     }
 
-    std::unordered_map<std::string, std::int64_t> readPhonemes(const std::filesystem::path& path)
+    std::unordered_map<std::string, std::int64_t> OpenVpiRenderer::readPhonemes(const std::filesystem::path& path)
     {
         std::ifstream file(path);
         if (!file)
@@ -75,13 +73,12 @@ namespace
     }
 
     template<class T, std::size_t Rank>
-    Ort::Value tensor(const Ort::MemoryInfo& memory, T* data, std::size_t count,
-                      const std::array<std::int64_t, Rank>& shape)
+    Ort::Value OpenVpiRenderer::tensor(const Ort::MemoryInfo& memory, T* data, std::size_t count, const std::array<std::int64_t, Rank>& shape)
     {
         return Ort::Value::CreateTensor<T>(memory, data, count, shape.data(), shape.size());
     }
 
-    void checkShape(const Ort::Value& value, const std::vector<std::int64_t>& expected)
+    void OpenVpiRenderer::checkShape(const Ort::Value& value, const std::vector<std::int64_t>& expected)
     {
         if (!value.IsTensor())
             throw std::runtime_error("Model output is not a tensor");
@@ -90,24 +87,19 @@ namespace
             throw std::runtime_error("Unexpected model output type or shape");
     }
 
-    void throwIfStopped(std::stop_token token)
+    void OpenVpiRenderer::throwIfStopped(std::stop_token token)
     {
         if (token.stop_requested())
-            throw anasa::PhraseRenderCancelled();
+            throw PhraseRenderCancelled();
     }
 
-    // A stop callback must not throw. If ORT cannot terminate the run, the checks
-    // around Run still discard its output once execution returns.
-    void requestTermination(Ort::RunOptions& options) noexcept
+    void OpenVpiRenderer::requestTermination(Ort::RunOptions& options) noexcept
     {
         const OrtApi& api = Ort::GetApi();
         if (OrtStatus* status = api.RunOptionsSetTerminate(options))
             api.ReleaseStatus(status);
     }
-}
 
-namespace anasa
-{
     OpenVpiRenderer::OpenVpiRenderer(const std::filesystem::path& voicebank, int threads, int steps)
         : _steps(checkedSteps(steps)),
           _environment(makeEnvironment()),
@@ -123,8 +115,7 @@ namespace anasa
         return {SAMPLE_RATE, CHANNELS, HOP_SIZE};
     }
 
-    PhraseRenderResult OpenVpiRenderer::render(const SingingRequest& request,
-                                               std::stop_token stopToken)
+    PhraseRenderResult OpenVpiRenderer::render(const SingingRequest& request, std::stop_token stopToken)
     {
         throwIfStopped(stopToken);
 
@@ -175,8 +166,7 @@ namespace anasa
         std::vector<float> speaker(f0.size() * _speaker.size());
 
         for (std::size_t frame = 0; frame < f0.size(); ++frame)
-            std::copy(_speaker.begin(), _speaker.end(),
-                      speaker.data() + frame * _speaker.size());
+            std::copy(_speaker.begin(), _speaker.end(), speaker.data() + frame * _speaker.size());
 
         float depth = 0.6f;
         std::int64_t steps = _steps;
@@ -272,4 +262,4 @@ namespace anasa
             throw;
         }
     }
-}
+} // namespace anasa

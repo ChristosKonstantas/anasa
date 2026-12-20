@@ -1,7 +1,7 @@
 #ifndef PREPARED_SINGING_TIMELINE_HPP
 #define PREPARED_SINGING_TIMELINE_HPP
 
-#include "render/PhraseRenderTypes.hpp"
+#include "render/models/singing-voice/PhraseRenderTypes.hpp"
 #include <limits>
 #include <utility>
 
