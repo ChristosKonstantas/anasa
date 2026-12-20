@@ -58,6 +58,7 @@ if(BUILD_TESTS)
                           audio-simulator
                           playback
                           renderer
+                          synthetic-model
                           executor
                           scheduler
                           engine

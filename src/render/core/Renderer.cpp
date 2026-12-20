@@ -1,5 +1,5 @@
-#include "render/Renderer.hpp"
-#include "render/RenderConstants.hpp"
+#include "render/core/Renderer.hpp"
+#include "render/core/RenderConstants.hpp"
 
 #include <algorithm>
 #include <stdexcept>

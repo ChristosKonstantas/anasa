@@ -3,7 +3,7 @@
 
 #include <memory>
 
-#include "render/RenderTypes.hpp"
+#include "render/core/RenderTypes.hpp"
 
 namespace anasa
 {

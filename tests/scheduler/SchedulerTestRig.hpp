@@ -4,8 +4,8 @@
 #include <cassert>
 
 #include "scheduler/Scheduler.hpp"
-#include "render/Renderer.hpp"
-#include "render/kernels/SyntheticRenderKernel.hpp"
+#include "render/core/Renderer.hpp"
+#include "render/models/synthetic/SyntheticRenderKernel.hpp"
 #include "execution/Executor.hpp"
 
 namespace anasa

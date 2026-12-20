@@ -3,8 +3,8 @@
 
 #include <atomic>
 
-#include "render/IChunkVersionReader.hpp"
-#include "render/RenderTypes.hpp"
+#include "render/core/IChunkVersionReader.hpp"
+#include "render/core/RenderTypes.hpp"
 
 namespace anasa
 {

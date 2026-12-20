@@ -3,7 +3,7 @@
 
 #include <atomic>
 
-#include "render/kernels/IRenderKernel.hpp"
+#include "render/core/IRenderKernel.hpp"
 
 namespace anasa
 {

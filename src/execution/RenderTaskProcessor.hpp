@@ -6,7 +6,7 @@
 #include <mutex>
 
 #include "execution/ExecutorTypes.hpp"
-#include "render/ITileRenderer.hpp"
+#include "render/core/ITileRenderer.hpp"
 
 namespace anasa
 {

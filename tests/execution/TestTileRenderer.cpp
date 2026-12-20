@@ -1,7 +1,7 @@
 #include <cstddef>
 #include <stdexcept>
 
-#include "render/RenderTypes.hpp"
+#include "render/core/RenderTypes.hpp"
 #include "TestTileRenderer.hpp"
 
 namespace anasa

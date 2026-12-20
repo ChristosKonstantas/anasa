@@ -4,8 +4,8 @@
 #include <memory>
 #include <vector>
 
-#include "render/RenderLayout.hpp"
-#include "render/RenderTypes.hpp"
+#include "render/core/RenderLayout.hpp"
+#include "render/core/RenderTypes.hpp"
 
 namespace anasa
 {

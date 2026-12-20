@@ -4,7 +4,7 @@
 #include <atomic>
 #include <stdexcept>
 
-#include "render/IChunkVersionReader.hpp"
+#include "render/core/IChunkVersionReader.hpp"
 
 namespace anasa
 {

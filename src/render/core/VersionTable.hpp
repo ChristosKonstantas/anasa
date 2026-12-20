@@ -6,7 +6,7 @@
 #include <stdexcept>
 #include <cassert>
 
-#include "render/IChunkVersionReader.hpp"
+#include "render/core/IChunkVersionReader.hpp"
 
 namespace anasa
 {

@@ -1,4 +1,4 @@
-#include "render/PhraseTileRenderer.hpp"
+#include "render/models/singing-voice/PhraseTileRenderer.hpp"
 #include <cmath>
 #include <stdexcept>
 #include <utility>

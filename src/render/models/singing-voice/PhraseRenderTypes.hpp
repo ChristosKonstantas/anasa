@@ -41,7 +41,7 @@ namespace anasa
     class PhraseRenderCancelled final : public std::runtime_error
     {
     public:
-        PhraseRenderCancelled() : std::runtime_error("Phrase rendering cancelled") {}
+        PhraseRenderCancelled();
     };
 }
 

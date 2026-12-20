@@ -25,7 +25,7 @@ anasa_add_module(
 
 target_link_libraries(openvpi-renderer
     PUBLIC
-        render-contracts
+        singing-voice
         anasa-onnxruntime
     PRIVATE
         Threads::Threads

@@ -6,9 +6,9 @@
 #include "audio/AudioBlockProcessor.hpp"
 #include "audio/AudioBuffer.hpp"
 #include "execution/ImmediateRenderExecutor.hpp"
-#include "render/Renderer.hpp"
+#include "render/core/Renderer.hpp"
 #include "render/TestRenderKernel.hpp"
-#include "render/VersionTable.hpp"
+#include "render/core/VersionTable.hpp"
 #include "scheduler/Scheduler.hpp"
 #include "scheduler/SchedulerTestRig.hpp"
 

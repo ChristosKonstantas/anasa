@@ -4,8 +4,8 @@
 #include <array>
 #include <atomic>
 
-#include "render/ITileRenderer.hpp"
-#include "render/RenderConstants.hpp"
+#include "render/core/ITileRenderer.hpp"
+#include "render/core/RenderConstants.hpp"
 
 namespace anasa
 {

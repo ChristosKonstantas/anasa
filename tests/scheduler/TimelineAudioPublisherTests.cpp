@@ -4,7 +4,7 @@
 #include <catch2/generators/catch_generators.hpp>
 
 #include "scheduler/RenderCache.hpp"
-#include "render/VersionTable.hpp"
+#include "render/core/VersionTable.hpp"
 #include "scheduler/TimelineAudioPublisher.hpp"
 
 namespace anasa

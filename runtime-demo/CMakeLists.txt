@@ -3,7 +3,7 @@ add_executable(main
     RuntimeDemo.cpp
     RuntimeDemo.hpp
 )
-target_link_libraries(main PRIVATE engine)
+target_link_libraries(main PRIVATE engine singing-voice)
 
 if(OPENVPI)
     target_compile_definitions(main PRIVATE ANASA_OPENVPI)
