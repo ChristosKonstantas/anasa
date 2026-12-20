@@ -11,6 +11,7 @@ if(BUILD_TESTS)
         render/RenderTests.cpp
         render/SyntheticRenderKernelTests.cpp
         render/RenderCancellationTests.cpp
+        inference/InferenceTypesTests.cpp
         execution/TestTileRenderer.cpp
         execution/ImmediateRenderExecutor.cpp
         execution/ControlledRenderExecutor.cpp
