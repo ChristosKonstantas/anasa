@@ -59,6 +59,7 @@ if(BUILD_TESTS)
                           playback
                           renderer
                           synthetic-model
+                          inference-contracts
                           executor
                           scheduler
                           engine
