@@ -1,7 +1,7 @@
 #include <cmath>
 #include <stdexcept>
 
-#include "render/kernels/SyntheticRenderKernel.hpp"
+#include "render/models/synthetic/SyntheticRenderKernel.hpp"
 
 namespace anasa
 {

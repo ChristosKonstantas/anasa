@@ -10,7 +10,7 @@
 #include "execution/Executor.hpp"
 #include "render/core/Renderer.hpp"
 #include "render/core/VersionTable.hpp"
-#include "render/kernels/SyntheticRenderKernel.hpp"
+#include "render/models/synthetic/SyntheticRenderKernel.hpp"
 #include "functions/Functions.hpp"
 
 namespace anasa

@@ -1,11 +1,10 @@
 add_subdirectory(core)
+add_subdirectory(models)
 
 target_sources(renderer
     PRIVATE
         IPhraseRenderer.hpp
         PhraseRenderTypes.hpp
-        kernels/SyntheticRenderKernel.cpp
-        kernels/SyntheticRenderKernel.hpp
         PreparedSingingTimeline.hpp
         PhraseTileRenderer.hpp
         PhraseTileRenderer.cpp

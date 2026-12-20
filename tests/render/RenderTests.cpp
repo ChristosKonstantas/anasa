@@ -14,7 +14,7 @@
 #include "render/core/RenderSettings.hpp"
 #include "render/core/RenderTypes.hpp"
 #include "render/core/VersionTable.hpp"
-#include "render/kernels/SyntheticRenderKernel.hpp"
+#include "render/models/synthetic/SyntheticRenderKernel.hpp"
 
 #ifdef enable_benchmarks
 #include "benchmarks/Benchmark.hpp"

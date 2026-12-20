@@ -6,7 +6,7 @@
 #include "execution/Executor.hpp"
 #include "functions/Functions.hpp"
 #include "render/core/Renderer.hpp"
-#include "render/kernels/SyntheticRenderKernel.hpp"
+#include "render/models/synthetic/SyntheticRenderKernel.hpp"
 #include "scheduler/Scheduler.hpp"
 
 namespace anasa
