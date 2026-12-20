@@ -4,11 +4,11 @@
 #include <atomic>
 #include <memory>
 
-#include "render/IChunkVersionReader.hpp"
-#include "render/ITileRenderer.hpp"
-#include "render/RenderCancellation.hpp"
-#include "render/RenderTypes.hpp"
-#include "render/kernels/IRenderKernel.hpp"
+#include "render/core/IChunkVersionReader.hpp"
+#include "render/core/ITileRenderer.hpp"
+#include "render/core/RenderCancellation.hpp"
+#include "render/core/RenderTypes.hpp"
+#include "render/core/IRenderKernel.hpp"
 
 namespace anasa
 {

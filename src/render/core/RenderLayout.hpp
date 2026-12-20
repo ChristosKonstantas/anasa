@@ -1,7 +1,7 @@
 #ifndef RENDER_LAYOUT_HPP
 #define RENDER_LAYOUT_HPP
 
-#include "render/RenderConstants.hpp"
+#include "render/core/RenderConstants.hpp"
 #include <cassert>
 #include <limits>
 #include <stdexcept>

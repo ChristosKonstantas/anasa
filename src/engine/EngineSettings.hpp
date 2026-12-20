@@ -2,7 +2,7 @@
 #define ENGINE_SETTINGS_HPP
 
 #include "audio/AudioSettings.hpp"
-#include "render/RenderSettings.hpp"
+#include "render/core/RenderSettings.hpp"
 #include "execution/ExecutorSettings.hpp"
 #include "scheduler/SchedulerSettings.hpp"
 

@@ -5,7 +5,7 @@
 #include "audio/AudioTypes.hpp"
 #include "scheduler/IRenderCacheReader.hpp"
 #include "utils/queues/SpscQueue.hpp"
-#include "render/RenderLayout.hpp"
+#include "render/core/RenderLayout.hpp"
 
 namespace anasa
 {

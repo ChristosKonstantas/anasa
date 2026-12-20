@@ -4,9 +4,9 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "execution/ControlledRenderExecutor.hpp"
-#include "render/Renderer.hpp"
+#include "render/core/Renderer.hpp"
 #include "render/TestRenderKernel.hpp"
-#include "render/VersionTable.hpp"
+#include "render/core/VersionTable.hpp"
 #include "scheduler/Scheduler.hpp"
 #include "scheduler/SchedulerTestRig.hpp"
 

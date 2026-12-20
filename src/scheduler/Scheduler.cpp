@@ -11,8 +11,8 @@
 #include <vector>
 
 #include "playback/PlaybackTimeline.hpp"
-#include "render/RenderConstants.hpp"
-#include "render/RenderFrameUtils.hpp"
+#include "render/core/RenderConstants.hpp"
+#include "render/core/RenderFrameUtils.hpp"
 #include "scheduler/policies/SchedulingPolicyFactory.hpp"
 namespace anasa
 {

@@ -1,7 +1,7 @@
 #include "render/openvpi/OpenVpiRenderer.hpp"
-#include "render/kernels/PcmRenderKernel.hpp"
-#include "render/Renderer.hpp"
-#include "render/VersionTable.hpp"
+#include "render/core/PcmRenderKernel.hpp"
+#include "render/core/Renderer.hpp"
+#include "render/core/VersionTable.hpp"
 #include "render/IPhraseRenderer.hpp"
 #include "WaveWriter.hpp"
 #include <algorithm>

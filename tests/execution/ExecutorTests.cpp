@@ -8,8 +8,8 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "execution/Executor.hpp"
-#include "render/Renderer.hpp"
-#include "render/VersionTable.hpp"
+#include "render/core/Renderer.hpp"
+#include "render/core/VersionTable.hpp"
 #include "render/kernels/SyntheticRenderKernel.hpp"
 #include "functions/Functions.hpp"
 

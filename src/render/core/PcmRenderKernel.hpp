@@ -2,7 +2,7 @@
 #define PCM_RENDER_KERNEL_HPP
 
 #include "audio/AudioBuffer.hpp"
-#include "render/kernels/IRenderKernel.hpp"
+#include "render/core/IRenderKernel.hpp"
 #include <stdexcept>
 #include <utility>
 

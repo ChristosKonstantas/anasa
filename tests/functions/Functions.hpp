@@ -7,11 +7,11 @@
 #include <thread>
 
 #include "utils/queues/SpscQueue.hpp"
-#include "render/RenderConstants.hpp"
-#include "render/RenderSettings.hpp"
-#include "render/RenderTypes.hpp"
-#include "render/VersionTable.hpp"
-#include "render/Renderer.hpp"
+#include "render/core/RenderConstants.hpp"
+#include "render/core/RenderSettings.hpp"
+#include "render/core/RenderTypes.hpp"
+#include "render/core/VersionTable.hpp"
+#include "render/core/Renderer.hpp"
 #include "execution/ExecutorConstants.hpp"
 #include "execution/ExecutorSettings.hpp"
 #include "execution/ExecutorTypes.hpp"

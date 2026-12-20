@@ -13,7 +13,7 @@
 #include "execution/ExecutorSettings.hpp"
 #include "execution/ExecutorTypes.hpp"
 #include "execution/RenderTaskProcessor.hpp"
-#include "render/ITileRenderer.hpp"
+#include "render/core/ITileRenderer.hpp"
 
 namespace anasa
 {

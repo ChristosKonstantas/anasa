@@ -2,7 +2,7 @@
 #include <stdexcept>
 
 #include "Engine.hpp"
-#include "render/Renderer.hpp"
+#include "render/core/Renderer.hpp"
 #include "render/kernels/SyntheticRenderKernel.hpp"
 
 namespace anasa

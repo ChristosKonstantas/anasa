@@ -5,7 +5,7 @@
 #include <stop_token>
 
 #include "audio/AudioBuffer.hpp"
-#include "render/RenderLayout.hpp"
+#include "render/core/RenderLayout.hpp"
 
 namespace anasa
 {

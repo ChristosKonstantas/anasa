@@ -4,7 +4,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 
-#include "render/VersionTable.hpp"
+#include "render/core/VersionTable.hpp"
 #include "scheduler/RenderCache.hpp"
 
 namespace anasa

@@ -3,7 +3,7 @@
 
 #include <cassert>
 
-#include "render/RenderConstants.hpp"
+#include "render/core/RenderConstants.hpp"
 
 namespace anasa
 {

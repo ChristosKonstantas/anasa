@@ -9,11 +9,11 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 
-#include "render/Renderer.hpp"
-#include "render/RenderConstants.hpp"
-#include "render/RenderSettings.hpp"
-#include "render/RenderTypes.hpp"
-#include "render/VersionTable.hpp"
+#include "render/core/Renderer.hpp"
+#include "render/core/RenderConstants.hpp"
+#include "render/core/RenderSettings.hpp"
+#include "render/core/RenderTypes.hpp"
+#include "render/core/VersionTable.hpp"
 #include "render/kernels/SyntheticRenderKernel.hpp"
 
 #ifdef enable_benchmarks

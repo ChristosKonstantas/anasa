@@ -3,8 +3,8 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "functions/Functions.hpp"
-#include "render/RenderCancellation.hpp"
-#include "render/VersionTable.hpp"
+#include "render/core/RenderCancellation.hpp"
+#include "render/core/VersionTable.hpp"
 
 namespace anasa
 {

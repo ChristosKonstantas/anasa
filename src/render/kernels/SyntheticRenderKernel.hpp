@@ -1,7 +1,7 @@
 #ifndef SYNTHETIC_RENDER_KERNEL_HPP
 #define SYNTHETIC_RENDER_KERNEL_HPP
 
-#include "render/kernels/IRenderKernel.hpp"
+#include "render/core/IRenderKernel.hpp"
 
 namespace anasa
 {

@@ -2,9 +2,9 @@
 #define PHRASE_TILE_RENDERER_HPP
 
 #include "render/IPhraseRenderer.hpp"
-#include "render/ITileRenderer.hpp"
+#include "render/core/ITileRenderer.hpp"
 #include "render/PreparedSingingTimeline.hpp"
-#include "render/RenderCancellation.hpp"
+#include "render/core/RenderCancellation.hpp"
 #include <chrono>
 #include <memory>
 #include <mutex>

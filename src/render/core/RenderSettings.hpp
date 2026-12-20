@@ -1,7 +1,7 @@
 #ifndef RENDER_SETTINGS_HPP
 #define RENDER_SETTINGS_HPP
 
-#include "render/RenderLayout.hpp"
+#include "render/core/RenderLayout.hpp"
 
 namespace anasa
 {

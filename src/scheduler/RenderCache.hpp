@@ -3,9 +3,9 @@
 
 #include <vector>
 
-#include "render/RenderLayout.hpp"
-#include "render/IChunkVersionReader.hpp"
-#include "render/RenderTypes.hpp"
+#include "render/core/RenderLayout.hpp"
+#include "render/core/IChunkVersionReader.hpp"
+#include "render/core/RenderTypes.hpp"
 #include "scheduler/IRenderCacheReader.hpp"
 
 namespace anasa
