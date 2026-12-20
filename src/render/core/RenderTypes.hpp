@@ -12,27 +12,13 @@ namespace anasa
     struct RenderJob
     {
     public:
-        explicit RenderJob(int channelCount,
-                           RenderLayout renderLayout = RenderLayout())
-            : layout(renderLayout),
-              tilesRemaining(layout.tilesPerChunk()),
-              samples(channelCount, layout.chunkFrames())
-        {}
+        explicit RenderJob(int channelCount, RenderLayout renderLayout = RenderLayout());
 
-        bool isCancelled() const noexcept
-        {
-            return _cancellation.stop_requested();
-        }
+        bool isCancelled() const noexcept;
 
-        void cancel() noexcept
-        {
-            _cancellation.request_stop();
-        }
+        void cancel() noexcept;
 
-        std::stop_token cancellationToken() const noexcept
-        {
-            return _cancellation.get_token();
-        }
+        std::stop_token cancellationToken() const noexcept;
 
         const RenderLayout layout;
         int chunk = 0;
@@ -48,9 +34,7 @@ namespace anasa
 
     struct CacheEntry
     {
-        explicit CacheEntry(int channelCount, int chunkFrames = CHUNK_FRAMES)
-            : samples(channelCount, chunkFrames)
-        {}
+        explicit CacheEntry(int channelCount, int chunkFrames = CHUNK_FRAMES);
 
         int version = 0;
         AudioBuffer samples;

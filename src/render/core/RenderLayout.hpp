@@ -2,9 +2,6 @@
 #define RENDER_LAYOUT_HPP
 
 #include "render/core/RenderConstants.hpp"
-#include <cassert>
-#include <limits>
-#include <stdexcept>
 
 namespace anasa
 {
@@ -13,46 +10,17 @@ namespace anasa
     public:
         RenderLayout() = default;
 
-        RenderLayout(int chunkFrames, int tileFrames)
-            : _chunkFrames(chunkFrames), _tileFrames(tileFrames)
-        {
-            if (_chunkFrames <= 0 || _tileFrames <= 0 ||
-                _chunkFrames % _tileFrames != 0)
-            {
-                throw std::invalid_argument(
-                    "Render chunks must contain a positive integral number of tiles");
-            }
-        }
+        RenderLayout(int chunkFrames, int tileFrames);
 
-        int chunkFrames() const noexcept { return _chunkFrames; }
-        int tileFrames() const noexcept { return _tileFrames; }
-        int tilesPerChunk() const noexcept { return _chunkFrames / _tileFrames; }
+        int chunkFrames() const noexcept;
+        int tileFrames() const noexcept;
+        int tilesPerChunk() const noexcept;
 
-        int chunkCount(int totalFrames) const
-        {
-            if (totalFrames <= 0)
-                throw std::invalid_argument("Timeline must contain frames");
+        int chunkCount(int totalFrames) const;
 
-            return 1 + (totalFrames - 1) / _chunkFrames;
-        }
+        int frameToChunk(int frame) const noexcept;
 
-        int frameToChunk(int frame) const noexcept
-        {
-            assert(frame >= 0);
-            return frame / _chunkFrames;
-        }
-
-        int firstFrameOfChunk(int chunk) const
-        {
-            if (chunk < 0 ||
-                chunk > std::numeric_limits<int>::max() / _chunkFrames)
-            {
-                throw std::out_of_range(
-                    "Chunk position exceeds the supported frame range");
-            }
-
-            return chunk * _chunkFrames;
-        }
+        int firstFrameOfChunk(int chunk) const;
 
     private:
         int _chunkFrames = CHUNK_FRAMES;
