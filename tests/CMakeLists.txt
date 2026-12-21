@@ -12,6 +12,8 @@ if(BUILD_TESTS)
         render/SyntheticRenderKernelTests.cpp
         render/RenderCancellationTests.cpp
         inference/InferenceTypesTests.cpp
+        inference/InferenceTensorTests.cpp
+        inference/InferenceBackendFactoryTests.cpp
         execution/TestTileRenderer.cpp
         execution/ImmediateRenderExecutor.cpp
         execution/ControlledRenderExecutor.cpp
@@ -61,6 +63,7 @@ if(BUILD_TESTS)
                           renderer
                           synthetic-model
                           inference-contracts
+                          inference
                           executor
                           scheduler
                           engine
