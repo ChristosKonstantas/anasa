@@ -24,7 +24,7 @@ cmake_dependent_option(
 
 # Anasa CMake helpers
 include(${CMAKE_SOURCE_DIR}/cmake/AnasaModule.cmake)
-
+include(${CMAKE_SOURCE_DIR}/cmake/AnasaOnnxRuntime.cmake)
 
 # External dependencies
 if(BUILD_TESTS)

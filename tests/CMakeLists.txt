@@ -74,6 +74,10 @@ if(BUILD_TESTS)
         PREFIX "tests"
         FILES ${TEST_SOURCES}
     )
+    
+    if(OPENVPI)
+        anasa_copy_onnxruntime_dlls(tests)
+    endif()
 
     include(Catch)
     catch_discover_tests(tests DISCOVERY_MODE PRE_TEST)
