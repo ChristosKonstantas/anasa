@@ -20,3 +20,9 @@ anasa_add_module(
 )
 
 target_link_libraries(inference PUBLIC inference-contracts)
+
+if(OPENVPI)
+    add_subdirectory(onnx)
+    target_link_libraries(inference PRIVATE onnx-backend)
+    target_compile_definitions(inference PUBLIC ANASA_ONNXRUNTIME)
+endif()
