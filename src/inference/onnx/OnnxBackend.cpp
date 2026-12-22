@@ -40,6 +40,10 @@ namespace anasa
 
     Ort::Env OnnxBackend::makeEnvironment()
     {
+        // An older onnxruntime library found first on the search path cannot serve this API version.
+        if (OrtGetApiBase()->GetApi(ORT_API_VERSION) == nullptr)
+            throw std::runtime_error(std::string("ONNX Runtime library is older than the headers. Loaded version: ") + OrtGetApiBase()->GetVersionString());
+
         Ort::Env environment(ORT_LOGGING_LEVEL_WARNING, "anasa");
         environment.DisableTelemetryEvents();
         return environment;
