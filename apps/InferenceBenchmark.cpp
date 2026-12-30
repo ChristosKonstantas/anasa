@@ -1,10 +1,3 @@
-#include "InferenceBenchmark.hpp"
-#include "render/models/singing-voice/openvpi/OpenVpiRenderer.hpp"
-#include "render/core/PcmRenderKernel.hpp"
-#include "render/core/Renderer.hpp"
-#include "render/core/VersionTable.hpp"
-#include "render/models/singing-voice/IPhraseRenderer.hpp"
-#include "WaveWriter.hpp"
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -20,6 +13,15 @@
 #include <string_view>
 #include <utility>
 #include <vector>
+
+#include "InferenceBenchmark.hpp"
+#include "inference/InferenceBackendFactory.hpp"
+#include "render/models/singing-voice/openvpi/OpenVpiRenderer.hpp"
+#include "render/core/PcmRenderKernel.hpp"
+#include "render/core/Renderer.hpp"
+#include "render/core/VersionTable.hpp"
+#include "render/models/singing-voice/IPhraseRenderer.hpp"
+#include "WaveWriter.hpp"
 
 double InferenceBenchmark::elapsedMs(Clock::time_point start)
 {
@@ -152,9 +154,12 @@ int InferenceBenchmark::run(int argc, char** argv)
     if (outputPath.has_parent_path())
         std::filesystem::create_directories(outputPath.parent_path());
 
+    const anasa::InferenceTarget target = anasa::hostCpuTarget(threads);
+    std::unique_ptr<anasa::IInferenceBackend> backend = anasa::createInferenceBackend(target);
+
     std::cout << std::fixed << std::setprecision(3)
-              << "ONNX Runtime: " << Ort::GetVersionString() << '\n'
-              << "Provider: CPU | Intra-op threads: " << threads
+              << "Runtime: " << anasa::toString(target.runtime) << ' ' << backend->runtimeVersion() << '\n'
+              << "Provider: " << anasa::toString(target.provider) << " | Intra-op threads: " << threads
               << " | Serial requests\n"
               << "TIGER v106/fresh | Steps: " << steps << " | Depth: 0.6\n"
               << "Prepared phrase: la la la | MIDI: "
@@ -167,8 +172,8 @@ int InferenceBenchmark::run(int argc, char** argv)
 
     const auto setupStart = Clock::now();
 
-    std::unique_ptr<anasa::IPhraseRenderer> renderer = std::make_unique<anasa::OpenVpiRenderer>(std::filesystem::path(argv[1]), threads, steps);
-
+    std::unique_ptr<anasa::IPhraseRenderer> renderer = std::make_unique<anasa::OpenVpiRenderer>(std::filesystem::path(argv[1]), std::move(backend), steps);
+    
     std::cout << "Model setup: " << elapsedMs(setupStart) << " ms\n" << std::flush;
 
     const auto format = renderer->format();

@@ -10,7 +10,7 @@ anasa_add_module(
 target_link_libraries(openvpi-renderer
     PUBLIC
         singing-voice
-        anasa-onnxruntime
+        inference
     PRIVATE
         Threads::Threads
 )

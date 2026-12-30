@@ -8,6 +8,9 @@
 
 namespace anasa
 {
+    // CPU target for the machine running this build.
+    InferenceTarget hostCpuTarget(int threads) noexcept;
+
     // True when this build can create a backend for target.
     bool isInferenceTargetSupported(const InferenceTarget& target) noexcept;
 

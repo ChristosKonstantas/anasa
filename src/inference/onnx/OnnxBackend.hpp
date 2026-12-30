@@ -16,6 +16,7 @@ namespace anasa
         static bool supports(const InferenceTarget& target) noexcept;
 
         InferenceTarget target() const noexcept override;
+        std::string runtimeVersion() const override;
         std::unique_ptr<IInferenceSession> createSession(const std::filesystem::path& model) override;
 
     private:

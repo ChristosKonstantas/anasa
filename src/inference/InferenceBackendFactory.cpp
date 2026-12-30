@@ -9,6 +9,16 @@
 
 namespace anasa
 {
+    InferenceTarget hostCpuTarget(int threads) noexcept
+    {
+        InferenceTarget target;
+        target.runtime = InferenceRuntime::OnnxRuntime;
+        target.provider = ExecutionProvider::Cpu;
+        target.architecture = hostArchitecture();
+        target.threads = threads;
+        return target;
+    }
+
     bool isInferenceTargetSupported(const InferenceTarget& target) noexcept
     {
 #ifdef ANASA_ONNXRUNTIME

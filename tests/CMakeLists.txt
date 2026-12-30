@@ -14,6 +14,7 @@ if(BUILD_TESTS)
         inference/InferenceTypesTests.cpp
         inference/InferenceTensorTests.cpp
         inference/InferenceBackendFactoryTests.cpp
+        inference/TestInferenceBackend.cpp
         execution/TestTileRenderer.cpp
         execution/ImmediateRenderExecutor.cpp
         execution/ControlledRenderExecutor.cpp
@@ -76,6 +77,8 @@ if(BUILD_TESTS)
     )
     
     if(OPENVPI)
+        target_sources(tests PRIVATE render/OpenVpiRendererTests.cpp)
+        target_link_libraries(tests PRIVATE openvpi-renderer)
         anasa_copy_onnxruntime_dlls(tests)
     endif()
 

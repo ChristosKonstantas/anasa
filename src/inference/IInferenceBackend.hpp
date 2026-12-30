@@ -3,6 +3,7 @@
 
 #include <filesystem>
 #include <memory>
+#include <string>
 
 #include "inference/IInferenceSession.hpp"
 #include "inference/InferenceTarget.hpp"
@@ -21,6 +22,8 @@ namespace anasa
         IInferenceBackend& operator=(IInferenceBackend&&) = delete;
 
         virtual InferenceTarget target() const noexcept = 0;
+        // Version of the loaded runtime library, for logs and benchmarks.
+        virtual std::string runtimeVersion() const = 0;
 
         // Loads a model file. Failures throw.
         virtual std::unique_ptr<IInferenceSession> createSession(const std::filesystem::path& model) = 0;

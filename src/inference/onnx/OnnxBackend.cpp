@@ -22,6 +22,11 @@ namespace anasa
         return _target;
     }
 
+    std::string OnnxBackend::runtimeVersion() const
+    {
+        return Ort::GetVersionString();
+    }
+
     std::unique_ptr<IInferenceSession> OnnxBackend::createSession(const std::filesystem::path& model)
     {
         return std::make_unique<OnnxSession>(_environment, _options, model);
