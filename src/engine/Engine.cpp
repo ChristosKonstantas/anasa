@@ -24,8 +24,7 @@ namespace anasa
     {
     }
 
-    std::unique_ptr<ITileRenderer> Engine::createRenderer(const RendererFactory& factory,
-        const AudioSettings& audio, const RenderSettings& render, const IChunkVersionReader& versions)
+    std::unique_ptr<ITileRenderer> Engine::createRenderer(const RendererFactory& factory, const AudioSettings& audio, const RenderSettings& render, const IChunkVersionReader& versions)
     {
         if (!factory)
             return std::make_unique<Renderer>(std::make_unique<SyntheticRenderKernel>(audio.sampleRate, render.workIterations), versions);

@@ -21,6 +21,7 @@
 #include "engine/EngineSettings.hpp"
 
 #ifdef ANASA_OPENVPI
+#include "inference/InferenceBackendFactory.hpp"
 #include "render/models/singing-voice/openvpi/OpenVpiRenderer.hpp"
 #endif
 
@@ -277,7 +278,7 @@ RuntimeDemo::TrialResult RuntimeDemo::runTrial(anasa::SchedulingPolicyType polic
             if (audio.sampleRate != format.sampleRate || audio.channelCount != format.channelCount || render.layout.chunkFrames() != _timeline->phraseFrames() || render.layout.tilesPerChunk() != 1)
                 throw std::invalid_argument("Engine settings do not match the neural timeline");
 
-            std::unique_ptr<anasa::IPhraseRenderer> backend = std::make_unique<anasa::OpenVpiRenderer>(_voicebank, _threads, _steps);
+            std::unique_ptr<anasa::IPhraseRenderer> backend = std::make_unique<anasa::OpenVpiRenderer>(_voicebank, anasa::createInferenceBackend(anasa::hostCpuTarget(_threads)), _steps);
             std::unique_ptr<anasa::PhraseTileRenderer> renderer = std::make_unique<anasa::PhraseTileRenderer>(std::move(backend), _timeline, versions);
 
             neuralRenderer = renderer.get();
@@ -576,7 +577,9 @@ void RuntimeDemo::runSuite(bool neural)
     if (_neural)
     {
 #ifdef ANASA_OPENVPI
-        std::cout << "ONNX Runtime " << Ort::GetVersionString() << " | threads=" << _threads << " | steps=" << _steps << '\n';
+        const anasa::InferenceTarget target = anasa::hostCpuTarget(_threads);
+        std::cout << anasa::toString(target.runtime) << ' ' << anasa::createInferenceBackend(target)->runtimeVersion() 
+        << " | " << anasa::toString(target.provider) << " | threads=" << _threads << " | steps=" << _steps << '\n';
 #endif
 
         std::cout << "44100 Hz | identical L/R | one executor worker | one 88064-frame phrase per task\n"

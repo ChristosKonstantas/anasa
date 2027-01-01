@@ -1,4 +1,3 @@
-#include "render/models/singing-voice/openvpi/OpenVpiRenderer.hpp"
 #include <algorithm>
 #include <bit>
 #include <chrono>
@@ -6,6 +5,10 @@
 #include <fstream>
 #include <stdexcept>
 #include <utility>
+
+#include "render/models/singing-voice/openvpi/OpenVpiRenderer.hpp"
+#include "inference/InferenceCancelled.hpp"
+#include "inference/InferenceTensor.hpp"
 
 namespace anasa
 {
@@ -19,26 +22,6 @@ namespace anasa
         if (steps < 1 || steps > 100)
             throw std::invalid_argument("steps must be in [1, 100]");
         return steps;
-    }
-
-    Ort::Env OpenVpiRenderer::makeEnvironment()
-    {
-        Ort::Env environment(ORT_LOGGING_LEVEL_WARNING, "anasa-openvpi");
-        environment.DisableTelemetryEvents();
-        return environment;
-    }
-
-    Ort::SessionOptions OpenVpiRenderer::makeOptions(int threads)
-    {
-        if (threads < 1 || threads > 64)
-            throw std::invalid_argument("threads must be in [1, 64]");
-        Ort::SessionOptions options;
-        options.SetIntraOpNumThreads(threads);
-        options.SetInterOpNumThreads(1);
-        options.SetExecutionMode(ExecutionMode::ORT_SEQUENTIAL);
-        options.SetGraphOptimizationLevel(GraphOptimizationLevel::ORT_ENABLE_ALL);
-        options.AddConfigEntry("session.intra_op.allow_spinning", "0");
-        return options;
     }
 
     std::array<float, 256> OpenVpiRenderer::readSpeaker(const std::filesystem::path& path)
@@ -72,40 +55,30 @@ namespace anasa
         return ids;
     }
 
-    template<class T, std::size_t Rank>
-    Ort::Value OpenVpiRenderer::tensor(const Ort::MemoryInfo& memory, T* data, std::size_t count, const std::array<std::int64_t, Rank>& shape)
-    {
-        return Ort::Value::CreateTensor<T>(memory, data, count, shape.data(), shape.size());
-    }
-
-    void OpenVpiRenderer::checkShape(const Ort::Value& value, const std::vector<std::int64_t>& expected)
-    {
-        if (!value.IsTensor())
-            throw std::runtime_error("Model output is not a tensor");
-        const Ort::TensorTypeAndShapeInfo info = value.GetTensorTypeAndShapeInfo();
-        if (info.GetElementType() != ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT || info.GetShape() != expected)
-            throw std::runtime_error("Unexpected model output type or shape");
-    }
-
     void OpenVpiRenderer::throwIfStopped(std::stop_token token)
     {
         if (token.stop_requested())
             throw PhraseRenderCancelled();
     }
-
-    void OpenVpiRenderer::requestTermination(Ort::RunOptions& options) noexcept
+    
+    std::unique_ptr<IInferenceBackend> OpenVpiRenderer::requireBackend(std::unique_ptr<IInferenceBackend> backend)
     {
-        const OrtApi& api = Ort::GetApi();
-        if (OrtStatus* status = api.RunOptionsSetTerminate(options))
-            api.ReleaseStatus(status);
+        if (!backend)
+            throw std::invalid_argument("OpenVpiRenderer requires an inference backend");
+        return backend;
     }
 
-    OpenVpiRenderer::OpenVpiRenderer(const std::filesystem::path& voicebank, int threads, int steps)
+    void OpenVpiRenderer::checkShape(const std::vector<TensorOutput>& outputs, const std::vector<std::int64_t>& expected)
+    {
+        if (outputs.size() != 1 || outputs[0].shape != expected || outputs[0].values.size() != tensorElementCount(expected))
+            throw std::runtime_error("Unexpected model output shape");
+    }
+
+    OpenVpiRenderer::OpenVpiRenderer(const std::filesystem::path& voicebank, std::unique_ptr<IInferenceBackend> backend, int steps)
         : _steps(checkedSteps(steps)),
-          _environment(makeEnvironment()),
-          _options(makeOptions(threads)),
-          _acoustic(_environment, (voicebank / "dsacoustic/acoustic.onnx").c_str(), _options),
-          _vocoder(_environment, (voicebank / "dsvocoder/tgm_hifigan.onnx").c_str(), _options),
+          _backend(requireBackend(std::move(backend))),
+          _acoustic(_backend->createSession(voicebank / "dsacoustic/acoustic.onnx")),
+          _vocoder(_backend->createSession(voicebank / "dsvocoder/tgm_hifigan.onnx")),
           _speaker(readSpeaker(voicebank / "dsacoustic/tiger_fresh.emb")),
           _phonemes(readPhonemes(voicebank / "dsacoustic/phonemes.txt"))
     {}
@@ -128,7 +101,7 @@ namespace anasa
         if (request.f0.empty() || request.f0.size() > MAX_MEL_FRAMES)
             throw std::invalid_argument("Phrase must contain 1..4096 mel frames");
 
-        const int64_t frames = static_cast<std::int64_t>(request.f0.size());
+        const std::int64_t frames = static_cast<std::int64_t>(request.f0.size());
 
         std::int64_t total = 0;
         for (std::int64_t duration : request.durations)
@@ -158,85 +131,61 @@ namespace anasa
             tokens.push_back(found->second);
         }
 
-        // Own writable backing storage for ORT tensor views; keep it alive through both Run calls.
-        std::vector<int64_t> durations = request.durations;
-        std::vector<float> f0 = request.f0;
-        std::vector<float> gender(f0.size(), 0.0f);
-        std::vector<float> velocity(f0.size(), 1.0f);
+                // Input views point into these buffers; keep them alive through both runs.
+        const std::vector<std::int64_t>& durations = request.durations;
+        const std::vector<float>& f0 = request.f0;
+        const std::vector<float> gender(f0.size(), 0.0f);
+        const std::vector<float> velocity(f0.size(), 1.0f);
         std::vector<float> speaker(f0.size() * _speaker.size());
 
         for (std::size_t frame = 0; frame < f0.size(); ++frame)
             std::copy(_speaker.begin(), _speaker.end(), speaker.data() + frame * _speaker.size());
 
-        float depth = 0.6f;
-        std::int64_t steps = _steps;
+        const float depth = 0.6f;
+        const std::int64_t steps = _steps;
+        const std::int64_t phones = static_cast<std::int64_t>(tokens.size());
 
-        const std::array<std::int64_t, 2> phoneShape{1, static_cast<std::int64_t>(tokens.size())};
-        const std::array<std::int64_t, 2> frameShape{1, frames};
-        const std::array<std::int64_t, 3> speakerShape{1, frames, 256};
-        const std::array<std::int64_t, 0> scalarShape{};
-        Ort::MemoryInfo memory = Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault);
-
-        std::array<Ort::Value, 8> inputs
+        const std::vector<TensorInput> acousticInputs
         {
-            tensor(memory, tokens.data(), tokens.size(), phoneShape),
-            tensor(memory, durations.data(), durations.size(), phoneShape),
-            tensor(memory, f0.data(), f0.size(), frameShape),
-            tensor(memory, gender.data(), gender.size(), frameShape),
-            tensor(memory, velocity.data(), velocity.size(), frameShape),
-            tensor(memory, speaker.data(), speaker.size(), speakerShape),
-            tensor(memory, &depth, 1, scalarShape),
-            tensor(memory, &steps, 1, scalarShape)
+            makeTensorInput("tokens", tokens.data(), tokens.size(), {1, phones}),
+            makeTensorInput("durations", durations.data(), durations.size(), {1, phones}),
+            makeTensorInput("f0", f0.data(), f0.size(), {1, frames}),
+            makeTensorInput("gender", gender.data(), gender.size(), {1, frames}),
+            makeTensorInput("velocity", velocity.data(), velocity.size(), {1, frames}),
+            makeTensorInput("spk_embed", speaker.data(), speaker.size(), {1, frames, 256}),
+            makeTensorInput("depth", &depth, 1, {}),
+            makeTensorInput("steps", &steps, 1, {})
         };
-
-        const std::array<const char*, 8> names
-        {
-            "tokens", "durations", "f0", "gender",
-            "velocity", "spk_embed", "depth", "steps"
-        };
-
-        const char* melName = "mel";
-        Ort::RunOptions runOptions;
-
-        std::stop_callback cancellation(stopToken, [&runOptions]() noexcept
-        {
-            requestTermination(runOptions);
-        });
 
         try
         {
-            throwIfStopped(stopToken);
+            const Clock::time_point acousticStart = Clock::now();
+            const std::vector<TensorOutput> acoustic = _acoustic->run(acousticInputs, {"mel"}, stopToken);
+            const Clock::time_point acousticEnd = Clock::now();
 
-            const std::chrono::steady_clock::time_point acousticStart = Clock::now();
-            std::vector<Ort::Value> mel = _acoustic.Run(runOptions, names.data(), inputs.data(), inputs.size(), &melName, 1);
-            const std::chrono::steady_clock::time_point acousticEnd = Clock::now();
+            checkShape(acoustic, {1, frames, 128});
+            const TensorOutput& mel = acoustic[0];
 
-            throwIfStopped(stopToken);
-            checkShape(mel.at(0), {1, frames, 128});
-
-            std::array<Ort::Value, 2> vocoderInputs
+            const std::vector<TensorInput> vocoderInputs
             {
-                std::move(mel[0]),
-                tensor(memory, f0.data(), f0.size(), frameShape)
+                makeTensorInput("mel", mel.values.data(), mel.values.size(), mel.shape),
+                makeTensorInput("f0", f0.data(), f0.size(), {1, frames})
             };
 
-            const std::array<const char*, 2> vocoderNames{"mel", "f0"};
-            const char* waveformName = "waveform";
-
             throwIfStopped(stopToken);
 
-            const std::chrono::steady_clock::time_point vocoderStart = Clock::now();
-            std::vector<Ort::Value> waveform = _vocoder.Run(runOptions, vocoderNames.data(), vocoderInputs.data(), vocoderInputs.size(), &waveformName, 1);
-            const std::chrono::steady_clock::time_point vocoderEnd = Clock::now();
+            const Clock::time_point vocoderStart = Clock::now();
+            const std::vector<TensorOutput> vocoder = _vocoder->run(vocoderInputs, {"waveform"}, stopToken);
+            const Clock::time_point vocoderEnd = Clock::now();
 
-            throwIfStopped(stopToken);
-            checkShape(waveform.at(0), {1, frames * HOP_SIZE});
+            checkShape(vocoder, {1, frames * HOP_SIZE});
+            const TensorOutput& waveform = vocoder[0];
 
             PhraseRenderResult result;
             result.samples = AudioBuffer(CHANNELS, static_cast<int>(frames * HOP_SIZE));
             result.sampleRate = SAMPLE_RATE;
 
-            const float* mono = waveform[0].GetTensorData<float>();
+            const float* mono = waveform.values.data();
 
             for (int frame = 0; frame < result.samples.frameCount(); ++frame)
             {
@@ -247,7 +196,7 @@ namespace anasa
                 result.samples[1][frame] = mono[frame];
             }
 
-            result.stages = 
+            result.stages =
             {
                 {"acoustic", milliseconds(acousticStart, acousticEnd)},
                 {"vocoder", milliseconds(vocoderStart, vocoderEnd)}
@@ -256,10 +205,9 @@ namespace anasa
             throwIfStopped(stopToken);
             return result;
         }
-        catch (const Ort::Exception&)
+        catch (const InferenceCancelled&)
         {
-            throwIfStopped(stopToken);
-            throw;
+            throw PhraseRenderCancelled();
         }
     }
 } // namespace anasa

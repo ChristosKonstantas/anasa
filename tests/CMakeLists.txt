@@ -11,6 +11,10 @@ if(BUILD_TESTS)
         render/RenderTests.cpp
         render/SyntheticRenderKernelTests.cpp
         render/RenderCancellationTests.cpp
+        inference/InferenceTypesTests.cpp
+        inference/InferenceTensorTests.cpp
+        inference/InferenceBackendFactoryTests.cpp
+        inference/TestInferenceBackend.cpp
         execution/TestTileRenderer.cpp
         execution/ImmediateRenderExecutor.cpp
         execution/ControlledRenderExecutor.cpp
@@ -59,6 +63,8 @@ if(BUILD_TESTS)
                           playback
                           renderer
                           synthetic-model
+                          inference-contracts
+                          inference
                           executor
                           scheduler
                           engine
@@ -69,6 +75,12 @@ if(BUILD_TESTS)
         PREFIX "tests"
         FILES ${TEST_SOURCES}
     )
+    
+    if(OPENVPI)
+        target_sources(tests PRIVATE render/OpenVpiRendererTests.cpp)
+        target_link_libraries(tests PRIVATE openvpi-renderer)
+        anasa_copy_onnxruntime_dlls(tests)
+    endif()
 
     include(Catch)
     catch_discover_tests(tests DISCOVERY_MODE PRE_TEST)

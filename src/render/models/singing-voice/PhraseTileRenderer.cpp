@@ -71,8 +71,7 @@ namespace anasa
                     const float sample = result.samples[channel][frame];
 
                     if (!std::isfinite(sample))
-                        throw std::runtime_error(
-                            "Phrase renderer returned non-finite audio");
+                        throw std::runtime_error("Phrase renderer returned non-finite audio");
 
                     job.samples[channel][frame] = sample;
                 }
