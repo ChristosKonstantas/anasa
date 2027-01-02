@@ -3,12 +3,14 @@ anasa_add_module(
     SOURCES
         IChunkVersionReader.hpp
         IRenderKernel.hpp
+        ISegmentRenderer.hpp
         ITileRenderer.hpp
         RenderConstants.hpp
         RenderLayout.cpp
         RenderLayout.hpp
         RenderTypes.cpp
         RenderTypes.hpp
+        SegmentRenderTypes.hpp
 )
 
 anasa_add_module(

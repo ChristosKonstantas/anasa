@@ -2,7 +2,6 @@ anasa_add_module(
     singing-voice
     SOURCES
         IPhraseRenderer.hpp
-        PhraseRenderTypes.cpp
         PhraseRenderTypes.hpp
         PreparedSingingTimeline.cpp
         PreparedSingingTimeline.hpp
