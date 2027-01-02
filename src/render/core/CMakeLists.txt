@@ -11,6 +11,8 @@ anasa_add_module(
         RenderTypes.cpp
         RenderTypes.hpp
         SegmentRenderTypes.hpp
+        SegmentTileRenderer.hpp
+        SegmentTileRenderer.cpp
 )
 
 anasa_add_module(

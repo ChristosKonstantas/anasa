@@ -4,29 +4,45 @@ if(BUILD_TESTS)
     set(TEST_SOURCES
         functions/Functions.hpp
         benchmarks/Benchmark.hpp
+        
+        # Utils tests
         utils/queues/SpscQueueTests.cpp
         utils/queues/TestQueuePayload.cpp
+
+        # Render tests
         render/TestVersionReader.cpp
         render/TestRenderKernel.cpp
         render/RenderTests.cpp
         render/SyntheticRenderKernelTests.cpp
         render/RenderCancellationTests.cpp
+        render/TestSegmentRenderer.cpp
+        render/SegmentTileRendererTests.cpp
+
+        # Inference tests
         inference/InferenceTypesTests.cpp
         inference/InferenceTensorTests.cpp
         inference/InferenceBackendFactoryTests.cpp
         inference/TestInferenceBackend.cpp
+
+        # Execution tests
         execution/TestTileRenderer.cpp
         execution/ImmediateRenderExecutor.cpp
         execution/ControlledRenderExecutor.cpp
         execution/RenderTaskProcessorTests.cpp
         execution/ExecutorContractTests.cpp
         execution/ExecutorTests.cpp
+
+        # Audio tests
         audio/AudioSimulatorTests.cpp
         audio/AudioBlockProcessorTests.cpp
         audio/AudioBufferTests.cpp
+
+        # Playback tests
         playback/PlaybackProtocolTests.cpp
         playback/PlaybackControllerTests.cpp
         playback/BackgroundRenderGateTests.cpp
+
+        # Scheduler tests
         scheduler/SchedulingPolicyTests.cpp
         scheduler/SchedulerTestRig.hpp
         scheduler/SchedulerPrebufferTestRig.hpp
@@ -38,6 +54,8 @@ if(BUILD_TESTS)
         scheduler/TimelineAudioPublisherTests.cpp
         scheduler/RenderCacheTests.cpp
         scheduler/ActiveRenderJobsTests.cpp
+
+        # Engine tests
         engine/EngineTests.cpp
     )
 
